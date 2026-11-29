@@ -46,7 +46,9 @@ Verify: `python scripts/ig.py check`, `ig.py limit`, `ig.py recent --n 3`.
 
 Media hosting: Instagram downloads videos from a public HTTPS URL. STOP and ask where finished videos should be uploaded. Record the answer in the project's CLAUDE.md.
 
-Token expiry: note the creation date in CLAUDE.md and remind the person at 45 days.
+Token expiry: long-lived tokens last about 60 days. For an Instagram Login token (starts with `IG`), `python scripts/ig.py refresh-token --confirm` renews it in `.env` once it is at least a day old, and writes `IG_TOKEN_EXPIRES_AT`. Remind the person when that date is under 15 days away. For a Facebook Login token, note the creation date in CLAUDE.md and remind them at 45 days to make a new one.
+
+Try the dashboard: `python scripts/dashboard.py` (or `--demo` before connecting).
 
 ## 5. TikTok
 

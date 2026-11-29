@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Instagram dashboard · henri-gram</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface-1: #fcfcfb;
+  --surface-2: #f0efec;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: rgba(11,11,11,0.10);
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --good-text: #006300;
+  --bad-text: #d03b3b;
+  --warning: #fab219;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface-1: #1a1a19;
+    --surface-2: #262624;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --good-text: #0ca30c;
+    --bad-text: #e66767;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19; --surface-2: #262624; --text-primary: #f0efec;
+  --text-secondary: #c3c2b7; --text-muted: #898781; --grid: #2c2c2a; --axis: #383835;
+  --border: rgba(255,255,255,0.10); --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70;
+  --good-text: #0ca30c; --bad-text: #e66767;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text-primary); font: 14px/1.45 var(--font); }
+a { color: inherit; }
+button, select { font: inherit; color: inherit; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 64px; }
+
+header.top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--surface-2); display: grid;
+  place-items: center; font-weight: 600; font-size: 20px; color: var(--text-secondary); overflow: hidden; flex: none; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.who h1 { font-size: 20px; margin: 0; font-weight: 600; }
+.who .meta { color: var(--text-secondary); margin-top: 2px; }
+.who .meta b { color: var(--text-primary); font-weight: 600; }
+.top .actions { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.stamp { color: var(--text-muted); font-size: 13px; margin-right: 4px; }
+.btn { border: 1px solid var(--border); background: var(--surface-1); border-radius: 8px; padding: 6px 12px;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--surface-2); }
+.btn[disabled] { opacity: .5; cursor: default; }
+.badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2);
+  color: var(--text-secondary); margin-left: 8px; vertical-align: middle; font-weight: 500; }
+
+.filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
+.filters .label { color: var(--text-secondary); font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
+.seg button { border: 0; background: transparent; padding: 6px 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button:hover { background: var(--surface-2); }
+.seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); font-weight: 600; }
+select.input { border: 1px solid var(--border); background: var(--surface-1); border-radius: 8px; padding: 6px 10px; }
+
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 18px 16px;
+  grid-column: span 12; min-width: 0; }
+.span-8 { grid-column: span 8; } .span-6 { grid-column: span 6; } .span-4 { grid-column: span 4; }
+@media (max-width: 900px) { .span-8, .span-6, .span-4 { grid-column: span 12; } }
+.card h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.card .sub { color: var(--text-secondary); font-size: 13px; margin-top: 2px; }
+.card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.card-head .toggle { margin-left: auto; font-size: 12px; padding: 4px 10px; }
+.section-title { grid-column: span 12; margin: 12px 0 -4px; font-size: 13px; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+
+.hero { display: flex; gap: 28px; flex-wrap: wrap; align-items: center; }
+.hero-figure { flex: 0 1 200px; }
+.hero-figure .label { color: var(--text-secondary); }
+.hero-figure .value { font-size: 52px; font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; }
+.delta { font-size: 12px; font-weight: 500; }
+.delta.up { color: var(--good-text); } .delta.down { color: var(--bad-text); } .delta.flat { color: var(--text-muted); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; flex: 1 1 480px; }
+@media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.tile .value { font-size: 24px; font-weight: 600; margin: 2px 0; }
+
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .endlabel { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
+.chart:focus-visible { outline: 2px solid var(--series-1); outline-offset: 4px; border-radius: 6px; }
+.empty { color: var(--text-muted); padding: 28px 0; text-align: center; }
+
+.hbars { display: grid; grid-template-columns: minmax(70px, max-content) 1fr minmax(48px, max-content); gap: 8px 12px; align-items: center; }
+.hbars .name { color: var(--text-secondary); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+.hbars .track { height: 16px; }
+.hbars .bar { height: 16px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+.hbars .bar:hover, .hbars .row-hover .bar { filter: brightness(1.12); }
+.hbars .val { font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; color: var(--text-primary); }
+.hbars .val small { color: var(--text-muted); font-size: 12px; margin-left: 4px; }
+
+.heat { display: grid; grid-template-columns: 40px repeat(6, 1fr); gap: 2px; }
+.heat .h { color: var(--text-muted); font-size: 11px; text-align: center; padding-bottom: 4px; }
+.heat .d { color: var(--text-muted); font-size: 12px; display: flex; align-items: center; }
+.heat .cell { height: 30px; border-radius: 4px; background: var(--surface-2); position: relative; }
+.heat .cell .fill { position: absolute; inset: 0; border-radius: 4px; background: var(--series-1); }
+.heat .cell:hover { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+.scale { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--text-muted); font-size: 12px; flex-wrap: wrap; white-space: nowrap; }
+.scale .ramp { width: 120px; height: 8px; border-radius: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--series-1) 12%, var(--surface-1)), var(--series-1)); }
+.scale .none { width: 14px; height: 14px; border-radius: 3px; background: var(--surface-2); display: inline-block; }
+
+.segbar { display: flex; gap: 2px; height: 28px; margin: 6px 0 10px; }
+.segbar .part { height: 28px; border-radius: 4px; color: #fff; font-size: 12px; font-weight: 600; display: flex;
+  align-items: center; padding-left: 8px; white-space: nowrap; overflow: hidden; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--text-secondary); font-size: 13px; }
+.legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.data th { text-align: left; color: var(--text-muted); font-weight: 600; font-size: 12px; padding: 6px 8px;
+  border-bottom: 1px solid var(--grid); white-space: nowrap; }
+table.data th.num, table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.data th button { all: unset; cursor: pointer; }
+table.data th button:hover { color: var(--text-primary); }
+table.data th[aria-sort] button { color: var(--text-primary); }
+table.data td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+table.data tr:hover td { background: var(--surface-2); }
+.scroll { overflow-x: auto; }
+.post { display: flex; align-items: center; gap: 10px; min-width: 240px; max-width: 420px; }
+.thumb { width: 40px; height: 40px; border-radius: 6px; background: var(--surface-2); flex: none; overflow: hidden;
+  display: grid; place-items: center; color: var(--text-muted); font-size: 10px; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.post .cap { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pill { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); white-space: nowrap; }
+.top-mark { color: var(--good-text); font-weight: 600; font-size: 11px; margin-left: 4px; }
+
+.moves { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.moves li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--grid); }
+.moves li:first-child { border-top: 0; padding-top: 0; }
+.moves .tag { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+.moves .why { color: var(--text-secondary); font-size: 13px; margin-top: 2px; }
+
+.notice { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; background: var(--surface-1); margin-bottom: 16px; }
+.notice.error { border-color: var(--bad-text); }
+details.warn summary { cursor: pointer; color: var(--text-secondary); }
+details.warn ul { margin: 8px 0 0; padding-left: 18px; color: var(--text-secondary); font-size: 13px; }
+
+#tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  display: none; min-width: 120px; }
+#tip .v { font-size: 15px; font-weight: 600; }
+#tip .k { color: var(--text-secondary); }
+#tip .row { display: flex; align-items: center; gap: 6px; }
+#tip .line { width: 12px; height: 2px; background: var(--series-1); border-radius: 1px; }
+.loading .grid { opacity: .5; transition: opacity .15s; }
+footer { color: var(--text-muted); font-size: 12px; margin-top: 28px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="avatar" id="avatar"></div>
+    <div class="who">
+      <h1 id="handle">Instagram</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="actions">
+      <span class="stamp" id="stamp"></span>
+      <button class="btn" id="refresh" type="button">Refresh</button>
+      <a class="btn" id="export" href="#">Export snapshot</a>
+    </div>
+  </header>
+
+  <div id="notices"></div>
+
+  <div class="filters" role="group" aria-label="Date range">
+    <span class="label">Range</span>
+    <div class="seg" id="ranges"></div>
+    <span class="label" id="rangeText"></span>
+  </div>
+
+  <div class="grid" id="grid">
+    <section class="card">
+      <div class="hero">
+        <div class="hero-figure">
+          <div class="label">Accounts reached</div>
+          <div class="value" id="heroValue">n/a</div>
+          <div class="delta" id="heroDelta"></div>
+        </div>
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </section>
+
+    <section class="card span-8">
+      <div class="card-head"><div><h2>Daily reach</h2><div class="sub">Accounts that saw your content each day</div></div>
+        <button class="btn toggle" data-toggle="reach" type="button">Table</button></div>
+      <div class="chart" id="reachChart" tabindex="0" aria-label="Daily reach chart. Use left and right arrow keys to read days."></div>
+    </section>
+
+    <section class="card span-4">
+      <div class="card-head"><div><h2>New followers</h2><div class="sub">Per day, last 30 days at most</div></div>
+        <button class="btn toggle" data-toggle="followers" type="button">Table</button></div>
+      <div class="chart" id="followChart"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h2>Next moves</h2><div class="sub" id="movesSub">From the posts and numbers in this range</div></div></div>
+      <ul class="moves" id="moves"></ul>
+    </section>
+
+    <div class="section-title">Posts</div>
+    <div class="filters" style="grid-column: span 12; margin: 0;" role="group" aria-label="Post format">
+      <span class="label">Format</span>
+      <select class="input" id="format" aria-label="Post format">
+        <option value="all">All formats</option>
+        <option value="Reel">Reels</option>
+        <option value="Carousel">Carousels</option>
+        <option value="Photo">Photos</option>
+        <option value="Video">Videos</option>
+      </select>
+      <span class="label" id="postCount"></span>
+    </div>
+
+    <section class="card span-6">
+      <div class="card-head"><div><h2>Average reach by format</h2><div class="sub">Per post, all formats in range</div></div>
+        <button class="btn toggle" data-toggle="formats" type="button">Table</button></div>
+      <div id="formatChart"></div>
+    </section>
+
+    <section class="card span-6">
+      <div class="card-head"><div><h2>When your posts reach most</h2><div class="sub">Average reach by posting time, in your local time</div></div>
+        <button class="btn toggle" data-toggle="heat" type="button">Table</button></div>
+      <div id="heatChart"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h2>Posts</h2><div class="sub">Engagement = likes, comments, shares and saves per account reached. Click a header to sort.</div></div></div>
+      <div class="scroll" id="postsTable"></div>
+    </section>
+
+    <section class="card span-6">
+      <div class="card-head"><div><h2>Hashtags</h2><div class="sub">Used on 2 or more posts in range, compared with your average reach</div></div></div>
+      <div class="scroll" id="tagsTable"></div>
+    </section>
+
+    <section class="card span-6">
+      <div class="card-head"><div><h2>When followers are online</h2><div class="sub">Followers online by hour, in the time zone Instagram reports (usually Pacific)</div></div>
+        <button class="btn toggle" data-toggle="online" type="button">Table</button></div>
+      <div class="chart" id="onlineChart"></div>
+    </section>
+
+    <div class="section-title">Audience</div>
+
+    <section class="card span-4">
+      <div class="card-head"><div><h2>Top countries</h2><div class="sub">Followers</div></div></div>
+      <div id="countries"></div>
+    </section>
+    <section class="card span-4">
+      <div class="card-head"><div><h2>Top cities</h2><div class="sub">Followers</div></div></div>
+      <div id="cities"></div>
+    </section>
+    <section class="card span-4">
+      <div class="card-head"><div><h2>Age and gender</h2><div class="sub">Followers</div></div></div>
+      <div id="gender"></div>
+      <div id="ages"></div>
+    </section>
+  </div>
+
+  <footer id="footer">Numbers from Instagram's official API. henri-gram is not affiliated with Instagram or Meta.</footer>
+</div>
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const BOOT = /*__BOOT__*/null || { mode: "live", ranges: [7, 30, 90] };
+const state = { days: 30, format: "all", sort: { key: "timestamp", dir: -1 }, showAll: false, data: null, views: {} };
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const BLOCKS = ["12a", "4a", "8a", "12p", "4p", "8p"];
+const BLOCK_NAMES = ["12am to 4am", "4am to 8am", "8am to 12pm", "12pm to 4pm", "4pm to 8pm", "8pm to 12am"];
+const SVG = "http://www.w3.org/2000/svg";
+const SHORT = { Reel: "Reel", Carousel: "Album", Photo: "Photo", Video: "Video" };
+
+// ---------------------------------------------------------------- helpers
+const $ = (id) => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null) continue;
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k === "style") node.setAttribute("style", v);
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) node.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  return node;
+}
+function svg(tag, attrs) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  return node;
+}
+const isNum = (v) => typeof v === "number" && isFinite(v);
+function full(n) { return isNum(n) ? Math.round(n).toLocaleString() : "n/a"; }
+function compact(n) {
+  if (!isNum(n)) return "n/a";
+  const a = Math.abs(n);
+  if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+  if (a >= 1e4) return (n / 1e3).toFixed(a >= 1e5 ? 0 : 1).replace(/\.0$/, "") + "K";
+  return Math.round(n).toLocaleString();
+}
+function pct(n, digits = 1) { return isNum(n) ? (n * 100).toFixed(digits) + "%" : "n/a"; }
+function safeUrl(u) { return typeof u === "string" && /^https:\/\//.test(u) ? u : null; }
+function niceScale(v) {
+  // Round ticks: a step of 1, 2, 2.5 or 5 times a power of ten, about four steps up to the max.
+  if (!v || v <= 0) return { max: 4, step: 1, n: 4 };
+  const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  let step = 10 * p;
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= raw) { step = m * p; break; }
+  if (v >= 4 && step < 1) step = 1;
+  const n = Math.max(1, Math.ceil(v / step));
+  return { max: n * step, step, n };
+}
+function dateLabel(iso, opts) {
+  const d = new Date(iso.length === 10 ? iso + "T12:00:00Z" : iso);
+  return d.toLocaleDateString(undefined, opts || { month: "short", day: "numeric" });
+}
+function interactions(p) {
+  if (isNum(p.total_interactions)) return p.total_interactions;
+  const parts = [p.likes, p.comments, p.shares, p.saved].filter(isNum);
+  return parts.length ? parts.reduce((a, b) => a + b, 0) : null;
+}
+function engagement(p) { const i = interactions(p); return isNum(i) && p.reach ? i / p.reach : null; }
+function avg(list) { const v = list.filter(isNum); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+
+// ---------------------------------------------------------------- tooltip
+const tip = $("tip");
+function showTip(evt, rows) {
+  tip.replaceChildren(...rows);
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x, y;
+  if (evt && evt.clientX != null) { x = evt.clientX + 14; y = evt.clientY + 14; }
+  else { const b = evt.target.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top - r.height - 8; }
+  if (x + r.width > innerWidth - 8) x = (evt.clientX || x) - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = (evt.clientY || y) - r.height - 14;
+  tip.style.left = Math.max(8, x) + "px";
+  tip.style.top = Math.max(8, y) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+function tipRows(value, label, extra) {
+  const rows = [el("div", { class: "v", text: value }), el("div", { class: "k", text: label })];
+  for (const e of extra || []) rows.push(el("div", { class: "k", text: e }));
+  return rows;
+}
+
+// ---------------------------------------------------------------- charts
+function lineChart(box, points, name) {
+  box.replaceChildren();
+  if (!points.length) return box.append(el("div", { class: "empty", text: "No daily data for this range." }));
+  const W = Math.max(box.clientWidth, 280), H = 220, m = { l: 44, r: 44, t: 14, b: 28 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const sc = niceScale(Math.max(...points.map((p) => p.value))), max = sc.max;
+  const x = (i) => m.l + (points.length === 1 ? iw / 2 : (i / (points.length - 1)) * iw);
+  const y = (v) => m.t + ih - (v / max) * ih;
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": name });
+  for (let k = 0; k <= sc.n; k++) {
+    const v = sc.step * k, yy = y(v);
+    s.append(svg("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: k === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
+    const t = svg("text", { x: m.l - 8, y: yy + 4, "text-anchor": "end" }); t.textContent = compact(v); s.append(t);
+  }
+  const ticks = Math.max(2, Math.min(points.length, Math.floor(iw / 80)));
+  for (let k = 0; k < ticks; k++) {
+    const i = Math.round((k / Math.max(1, ticks - 1)) * (points.length - 1));
+    const t = svg("text", { x: x(i), y: H - 8, "text-anchor": k === 0 ? "start" : k === ticks - 1 ? "end" : "middle" });
+    t.textContent = dateLabel(points[i].date); s.append(t);
+  }
+  const d = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join("");
+  s.append(svg("path", { d: `${d}L${x(points.length - 1)},${y(0)}L${x(0)},${y(0)}Z`, fill: "var(--series-1)", opacity: 0.1 }));
+  s.append(svg("path", { d, fill: "none", stroke: "var(--series-1)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  const last = points.length - 1;
+  s.append(svg("circle", { cx: x(last), cy: y(points[last].value), r: 4, fill: "var(--series-1)", stroke: "var(--surface-1)", "stroke-width": 2 }));
+  const end = svg("text", { x: x(last) + 8, y: y(points[last].value) + 4, class: "endlabel" }); end.textContent = compact(points[last].value); s.append(end);
+  // peak label
+  let peak = 0; points.forEach((p, i) => { if (p.value > points[peak].value) peak = i; });
+  if (peak !== last && points.length > 3) {
+    const pl = svg("text", { x: x(peak), y: y(points[peak].value) - 8, "text-anchor": "middle", class: "endlabel" });
+    pl.textContent = "Peak " + compact(points[peak].value); s.append(pl);
+  }
+  const cross = svg("line", { y1: m.t, y2: m.t + ih, stroke: "var(--text-muted)", "stroke-width": 1, visibility: "hidden" });
+  const dot = svg("circle", { r: 4, fill: "var(--series-1)", stroke: "var(--surface-1)", "stroke-width": 2, visibility: "hidden" });
+  s.append(cross, dot);
+  const hit = svg("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent" });
+  s.append(hit);
+  const at = (i, evt) => {
+    const p = points[i];
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(p.value)); dot.setAttribute("visibility", "visible");
+    const row = el("div", { class: "row" }, el("span", { class: "line" }), el("span", { class: "v", text: full(p.value) }));
+    showTip(evt, [row, el("div", { class: "k", text: name + " · " + dateLabel(p.date, { weekday: "short", month: "short", day: "numeric" }) })]);
+  };
+  const clear = () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); };
+  hit.addEventListener("pointermove", (evt) => {
+    const r = s.getBoundingClientRect(); const px = ((evt.clientX - r.left) / r.width) * W;
+    at(Math.max(0, Math.min(last, Math.round(((px - m.l) / iw) * last))), evt);
+  });
+  hit.addEventListener("pointerleave", clear);
+  let k = last;
+  box.onkeydown = (evt) => {
+    if (evt.key !== "ArrowLeft" && evt.key !== "ArrowRight") return;
+    evt.preventDefault(); k = Math.max(0, Math.min(last, k + (evt.key === "ArrowRight" ? 1 : -1)));
+    const r = s.getBoundingClientRect();
+    at(k, { clientX: r.left + (x(k) / W) * r.width, clientY: r.top + (y(points[k].value) / H) * r.height });
+  };
+  box.onblur = clear;
+  box.append(s);
+}
+
+function columnChart(box, points, name, labelFn) {
+  box.replaceChildren();
+  if (!points.length) return box.append(el("div", { class: "empty", text: "Instagram has no daily numbers for this yet." }));
+  const W = Math.max(box.clientWidth, 240), H = 220, m = { l: 36, r: 8, t: 18, b: 28 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const sc = niceScale(Math.max(...points.map((p) => p.value), 1)), max = sc.max;
+  const band = iw / points.length, bw = Math.max(2, Math.min(24, band - 2));
+  const y = (v) => m.t + ih - (v / max) * ih;
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": name });
+  for (let k = 0; k <= sc.n; k++) {
+    const v = sc.step * k, yy = y(v);
+    s.append(svg("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: k === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
+    const t = svg("text", { x: m.l - 6, y: yy + 4, "text-anchor": "end" }); t.textContent = compact(v); s.append(t);
+  }
+  let peak = 0; points.forEach((p, i) => { if (p.value > points[peak].value) peak = i; });
+  const ticks = Math.max(2, Math.min(points.length, Math.floor(iw / 70), 5));
+  for (let k = 0; k < ticks; k++) {
+    const i = Math.round((k / Math.max(1, ticks - 1)) * (points.length - 1));
+    const t = svg("text", { x: m.l + band * i + band / 2, y: H - 8, "text-anchor": "middle" });
+    t.textContent = labelFn ? labelFn(points[i], i) : dateLabel(points[i].date); s.append(t);
+  }
+  points.forEach((p, i) => {
+    const cx = m.l + band * i + band / 2, top = y(p.value), base = y(0), h = base - top, r = Math.min(4, h, bw / 2);
+    const x0 = cx - bw / 2, x1 = cx + bw / 2;
+    const d = h <= 0 ? "" : `M${x0},${base}L${x0},${top + r}Q${x0},${top} ${x0 + r},${top}L${x1 - r},${top}Q${x1},${top} ${x1},${top + r}L${x1},${base}Z`;
+    const bar = svg("path", { d, fill: "var(--series-1)" });
+    const hit = svg("rect", { x: m.l + band * i, y: m.t, width: band, height: ih, fill: "transparent" });
+    hit.addEventListener("pointermove", (evt) => { bar.setAttribute("opacity", 0.8);
+      showTip(evt, tipRows(full(p.value), labelFn ? labelFn(p, i, true) : dateLabel(p.date, { weekday: "short", month: "short", day: "numeric" }))); });
+    hit.addEventListener("pointerleave", () => { bar.setAttribute("opacity", 1); hideTip(); });
+    s.append(bar, hit);
+  });
+  if (points[peak].value > 0) {
+    const t = svg("text", { x: m.l + band * peak + band / 2, y: y(points[peak].value) - 6, "text-anchor": "middle", class: "endlabel" });
+    t.textContent = compact(points[peak].value); s.append(t);
+  }
+  box.append(s);
+}
+
+function hbars(box, items, opts) {
+  box.replaceChildren();
+  if (!items.length) return box.append(el("div", { class: "empty", text: (opts && opts.empty) || "Nothing to show yet." }));
+  const max = Math.max(...items.map((i) => i.value || 0), 1);
+  const wrap = el("div", { class: "hbars", role: "list" });
+  for (const it of items) {
+    const bar = el("div", { class: "bar", style: `width:${Math.max(0.5, (it.value / max) * 100)}%` });
+    const show = (evt) => showTip(evt, tipRows((opts && opts.full ? opts.full(it.value) : full(it.value)), it.label, it.extra));
+    const track = el("div", { class: "track", onpointermove: show, onpointerleave: hideTip }, bar);
+    const val = el("div", { class: "val" }, (opts && opts.fmt ? opts.fmt(it.value) : compact(it.value)), it.sub ? el("small", { text: it.sub }) : null);
+    wrap.append(el("div", { class: "name", text: it.label, title: it.label, role: "listitem" }), track, val);
+  }
+  box.append(wrap);
+}
+
+function table(head, rows, opts) {
+  const t = el("table", { class: "data" });
+  const tr = el("tr");
+  head.forEach((h) => {
+    const th = el("th", { class: h.num ? "num" : null, scope: "col" });
+    if (opts && opts.sortable && h.key) {
+      const active = state.sort.key === h.key;
+      if (active) th.setAttribute("aria-sort", state.sort.dir > 0 ? "ascending" : "descending");
+      th.append(el("button", { type: "button", text: h.label + (active ? (state.sort.dir > 0 ? " ↑" : " ↓") : ""),
+        onclick: () => { state.sort = { key: h.key, dir: active ? -state.sort.dir : -1 }; renderPosts(); } }));
+    } else th.textContent = h.label;
+    tr.append(th);
+  });
+  t.append(el("thead", {}, tr));
+  const body = el("tbody");
+  rows.forEach((r) => body.append(el("tr", {}, r.map((c, i) => {
+    const td = el("td", { class: head[i].num ? "num" : null });
+    if (c instanceof Node) td.append(c); else td.textContent = c == null ? "n/a" : String(c);
+    return td;
+  }))));
+  t.append(body);
+  return t;
+}
+
+function toggleable(key, box, drawChart, drawTable) {
+  const btn = document.querySelector(`[data-toggle="${key}"]`);
+  const view = state.views[key] || "chart";
+  if (btn) { btn.textContent = view === "chart" ? "Table" : "Chart"; btn.setAttribute("aria-pressed", view === "table");
+    btn.onclick = () => { state.views[key] = view === "chart" ? "table" : "chart"; render(); }; }
+  if (view === "table") { box.replaceChildren(drawTable()); box.removeAttribute("tabindex"); } else drawChart();
+}
+
+// ---------------------------------------------------------------- data shaping
+function postsInRange() {
+  const d = state.data; if (!d) return [];
+  const since = d.range.since * 1000, until = (d.range.until + 86400) * 1000;
+  return (d.media || []).filter((p) => { const t = Date.parse(p.timestamp); return t >= since && t < until; });
+}
+function filtered() { const all = postsInRange(); return state.format === "all" ? all : all.filter((p) => p.format === state.format); }
+function hashtags(posts) {
+  const map = new Map();
+  posts.forEach((p) => {
+    const tags = new Set(((p.caption || "").match(/#[\p{L}\p{N}_]+/gu) || []).map((t) => t.toLowerCase()));
+    tags.forEach((t) => { if (!map.has(t)) map.set(t, []); map.get(t).push(p.reach); });
+  });
+  return [...map.entries()].filter(([, r]) => r.length >= 2).map(([tag, r]) => ({ tag, posts: r.length, reach: avg(r) }))
+    .sort((a, b) => (b.reach || 0) - (a.reach || 0));
+}
+function heatGrid(posts) {
+  const grid = DAYS.map(() => BLOCKS.map(() => []));
+  posts.forEach((p) => { if (!isNum(p.reach)) return; const d = new Date(p.timestamp);
+    grid[(d.getDay() + 6) % 7][Math.floor(d.getHours() / 4)].push(p.reach); });
+  return grid.map((row) => row.map((c) => ({ n: c.length, reach: avg(c) })));
+}
+function onlineLocal(online) {
+  // Instagram reports hours in the account's time zone (usually Pacific). Shown as reported, labeled.
+  const hours = []; for (let h = 0; h < 24; h++) hours.push({ hour: h, value: online[String(h)] || 0 });
+  return hours;
+}
+
+// ---------------------------------------------------------------- render
+function render() {
+  const d = state.data; if (!d) return;
+  const acc = d.account || {}, t = d.totals || {}, prev = d.previous || {};
+  // header
+  const av = $("avatar"); av.replaceChildren();
+  const pic = safeUrl(acc.profile_picture_url);
+  if (pic) av.append(el("img", { src: pic, alt: "" })); else av.textContent = (acc.username || "?").slice(0, 1).toUpperCase();
+  $("handle").replaceChildren(document.createTextNode("@" + (acc.username || "instagram")),
+    d.demo ? el("span", { class: "badge", text: "Sample data" }) : BOOT.mode === "snapshot" ? el("span", { class: "badge", text: "Snapshot" }) : null);
+  $("meta").replaceChildren(el("b", { text: compact(acc.followers_count) }), " followers · ",
+    el("b", { text: compact(acc.follows_count) }), " following · ", el("b", { text: compact(acc.media_count) }), " posts");
+  const gen = new Date(d.generated_at);
+  $("stamp").textContent = (BOOT.mode === "snapshot" ? "Snapshot from " : "Updated ") +
+    gen.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + (d.cached ? " (cached)" : "");
+  const from = new Date(d.range.since * 1000), to = new Date((d.range.until - 1) * 1000);
+  $("rangeText").textContent = from.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " to " +
+    to.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+  // hero + tiles
+  $("heroValue").textContent = compact(t.reach);
+  setDelta($("heroDelta"), t.reach, prev.reach, d.range.days);
+  const net = isNum(t.follows) ? t.follows - (t.unfollows || 0) : null;
+  const prevNet = isNum(prev.follows) ? prev.follows - (prev.unfollows || 0) : null;
+  const engRate = isNum(t.total_interactions) && t.reach ? t.total_interactions / t.reach : null;
+  const prevEng = isNum(prev.total_interactions) && prev.reach ? prev.total_interactions / prev.reach : null;
+  const tiles = [
+    ["Views", t.views, prev.views, compact],
+    ["Accounts engaged", t.accounts_engaged, prev.accounts_engaged, compact],
+    ["Interactions", t.total_interactions, prev.total_interactions, compact],
+    ["Engagement per reach", engRate, prevEng, (v) => pct(v)],
+    ["Net new followers", net, prevNet, (v) => (isNum(v) && v > 0 ? "+" : "") + compact(v)],
+    ["Profile link taps", t.profile_links_taps, prev.profile_links_taps, compact],
+  ];
+  $("tiles").replaceChildren(...tiles.map(([label, v, p, f]) => {
+    const delta = el("div", { class: "delta" }); setDelta(delta, v, p, d.range.days);
+    return el("div", { class: "tile" }, el("div", { class: "label", text: label }), el("div", { class: "value", text: f(v) }), delta);
+  }));
+
+  // daily charts
+  const reach = (d.daily && d.daily.reach) || [];
+  toggleable("reach", $("reachChart"), () => { $("reachChart").setAttribute("tabindex", "0"); lineChart($("reachChart"), reach, "Accounts reached"); },
+    () => table([{ label: "Day" }, { label: "Accounts reached", num: true }], reach.map((p) => [dateLabel(p.date, { weekday: "short", month: "short", day: "numeric" }), full(p.value)])));
+  const fol = (d.daily && d.daily.follower_count) || [];
+  toggleable("followers", $("followChart"), () => columnChart($("followChart"), fol, "New followers"),
+    () => table([{ label: "Day" }, { label: "New followers", num: true }], fol.map((p) => [dateLabel(p.date), full(p.value)])));
+
+  renderPosts();
+  renderAudience();
+  renderMoves();
+  renderNotices();
+}
+
+function setDelta(node, v, p, days) {
+  node.className = "delta"; node.textContent = "";
+  if (!isNum(v) || !isNum(p) || p === 0) return;
+  const change = (v - p) / Math.abs(p);
+  const dir = Math.abs(change) < 0.005 ? "flat" : change > 0 ? "up" : "down";
+  node.classList.add(dir);
+  node.textContent = (dir === "up" ? "▲ " : dir === "down" ? "▼ " : "") + pct(Math.abs(change), 0) + " vs prior " + days + " days";
+}
+
+function renderPosts() {
+  const d = state.data; if (!d) return;
+  const inRange = postsInRange(), posts = filtered();
+  $("postCount").textContent = posts.length + " of " + inRange.length + " posts in range" + ((d.media || []).length >= 50 ? " (latest 50 loaded)" : "");
+
+  // format bars (all formats, so the comparison is always visible)
+  const byFormat = {};
+  inRange.forEach((p) => { (byFormat[p.format] = byFormat[p.format] || []).push(p); });
+  const fItems = Object.entries(byFormat).map(([f, list]) => ({ label: f + "s", value: avg(list.map((p) => p.reach)) || 0,
+    sub: list.length + (list.length === 1 ? " post" : " posts"), extra: ["Engagement " + pct(avg(list.map(engagement)))] }))
+    .sort((a, b) => b.value - a.value);
+  toggleable("formats", $("formatChart"), () => hbars($("formatChart"), fItems, { empty: "No posts in this range." }),
+    () => table([{ label: "Format" }, { label: "Posts", num: true }, { label: "Avg reach", num: true }, { label: "Engagement", num: true }],
+      Object.entries(byFormat).map(([f, list]) => [f, list.length, full(avg(list.map((p) => p.reach))), pct(avg(list.map(engagement)))])));
+
+  // heatmap
+  const grid = heatGrid(posts);
+  toggleable("heat", $("heatChart"), () => drawHeat(grid, posts.length),
+    () => table([{ label: "Day" }, { label: "Time" }, { label: "Posts", num: true }, { label: "Avg reach", num: true }],
+      grid.flatMap((row, di) => row.map((c, bi) => c.n ? [DAYS[di], BLOCK_NAMES[bi], c.n, full(c.reach)] : null).filter(Boolean))));
+
+  // posts table
+  const k = state.sort.key, dir = state.sort.dir;
+  const val = (p) => k === "engagement" ? engagement(p) : k === "timestamp" ? Date.parse(p.timestamp) : p[k];
+  const sorted = [...posts].sort((a, b) => ((val(a) ?? -Infinity) > (val(b) ?? -Infinity) ? 1 : -1) * dir);
+  const topReach = [...posts].sort((a, b) => (b.reach || 0) - (a.reach || 0)).slice(0, 3).map((p) => p.id);
+  const hasWatch = posts.some((p) => isNum(p.avg_watch_ms));
+  const head = [{ label: "Post" }, { label: "Format", key: "format" }, { label: "Posted", key: "timestamp" },
+    { label: "Reach", key: "reach", num: true }, { label: "Views", key: "views", num: true }, { label: "Likes", key: "likes", num: true },
+    { label: "Comments", key: "comments", num: true }, { label: "Shares", key: "shares", num: true }, { label: "Saves", key: "saved", num: true },
+    { label: "Engagement", key: "engagement", num: true }];
+  if (hasWatch) head.push({ label: "Avg watch", key: "avg_watch_ms", num: true });
+  const shown = state.showAll ? sorted : sorted.slice(0, 15);
+  const rows = shown.map((p) => {
+    const thumb = el("div", { class: "thumb" });
+    const src = safeUrl(p.thumb);
+    if (src) thumb.append(el("img", { src, alt: "", loading: "lazy", onerror: (e) => { e.target.remove(); thumb.textContent = SHORT[p.format] || "Post"; } }));
+    else thumb.textContent = SHORT[p.format] || "Post";
+    const link = safeUrl(p.permalink);
+    const cap = el(link ? "a" : "span", { class: "cap", href: link, target: link ? "_blank" : null, rel: link ? "noopener noreferrer" : null,
+      text: (p.caption || "(no caption)").replace(/\s+/g, " ").slice(0, 140) });
+    const post = el("div", { class: "post" }, thumb, el("div", {}, cap, topReach.includes(p.id) ? el("span", { class: "top-mark", text: "Top 3 reach" }) : null));
+    const r = [post, el("span", { class: "pill", text: p.format }), dateLabel(p.timestamp, { month: "short", day: "numeric" }),
+      full(p.reach), full(p.views), full(p.likes), full(p.comments), full(p.shares), full(p.saved), pct(engagement(p))];
+    if (hasWatch) r.push(isNum(p.avg_watch_ms) ? (p.avg_watch_ms / 1000).toFixed(1) + "s" : "n/a");
+    return r;
+  });
+  const box = $("postsTable");
+  box.replaceChildren(posts.length ? table(head, rows, { sortable: true }) : el("div", { class: "empty", text: "No posts of this format in the range." }));
+  if (sorted.length > 15) box.append(el("button", { class: "btn", type: "button", style: "margin-top:10px",
+    text: state.showAll ? "Show fewer" : "Show all " + sorted.length, onclick: () => { state.showAll = !state.showAll; renderPosts(); } }));
+
+  // hashtags
+  const tags = hashtags(posts), base = avg(posts.map((p) => p.reach));
+  $("tagsTable").replaceChildren(tags.length ? table([{ label: "Hashtag" }, { label: "Posts", num: true }, { label: "Avg reach", num: true }, { label: "vs your average", num: true }],
+    tags.slice(0, 12).map((t) => [t.tag, t.posts, full(t.reach), base ? signedPct(t.reach / base - 1) : "n/a"]))
+    : el("div", { class: "empty", text: "No hashtag was used on two or more posts in this range." }));
+
+  // online followers
+  const online = onlineLocal(d.online || {});
+  const hasOnline = online.some((h) => h.value > 0);
+  const hourName = (h) => (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? "am" : "pm");
+  toggleable("online", $("onlineChart"), () => hasOnline ? columnChart($("onlineChart"), online, "Followers online",
+      (p, i, long) => long ? hourName(p.hour) + " (account time zone)" : hourName(p.hour)) :
+      $("onlineChart").replaceChildren(el("div", { class: "empty", text: "Instagram has not reported online hours for this account." })),
+    () => table([{ label: "Hour" }, { label: "Followers online", num: true }], online.map((h) => [hourName(h.hour), full(h.value)])));
+}
+function signedPct(v) { return isNum(v) ? (v >= 0 ? "+" : "") + pct(v, 0) : "n/a"; }
+
+function drawHeat(grid, n) {
+  const box = $("heatChart"); box.replaceChildren();
+  if (!n) return box.append(el("div", { class: "empty", text: "No posts in this range." }));
+  const max = Math.max(...grid.flat().map((c) => c.reach || 0), 1);
+  const g = el("div", { class: "heat", role: "img", "aria-label": "Average reach by day and posting time. Use the Table button for values." });
+  g.append(el("div"), ...BLOCKS.map((b) => el("div", { class: "h", text: b })));
+  grid.forEach((row, di) => {
+    g.append(el("div", { class: "d", text: DAYS[di] }));
+    row.forEach((c, bi) => {
+      const cell = el("div", { class: "cell" });
+      if (c.n) cell.append(el("div", { class: "fill", style: `opacity:${(0.25 + 0.75 * (c.reach / max)).toFixed(2)}` }));
+      cell.addEventListener("pointermove", (evt) => showTip(evt, c.n ? tipRows(full(c.reach) + " avg reach", DAYS[di] + ", " + BLOCK_NAMES[bi], [c.n + (c.n === 1 ? " post" : " posts")])
+        : tipRows("No posts", DAYS[di] + ", " + BLOCK_NAMES[bi])));
+      cell.addEventListener("pointerleave", hideTip);
+      g.append(cell);
+    });
+  });
+  box.append(g, el("div", { class: "scale" }, "Lower", el("span", { class: "ramp" }), "Higher reach", el("span", { style: "width:12px" }),
+    el("span", { class: "none" }), "No posts", el("span", { style: "margin-left:auto", text: "Based on " + n + " posts" })));
+}
+
+function renderAudience() {
+  const a = (state.data && state.data.audience) || {};
+  const total = (list) => (list || []).reduce((s, i) => s + (i.value || 0), 0);
+  const share = (list) => { const t = total(list); return (list || []).map((i) => ({ label: i.key, value: i.value, sub: t ? pct(i.value / t, 0) : "" })); };
+  const none = "Instagram shows audience details from 100 followers.";
+  let regions = null; try { regions = new Intl.DisplayNames(undefined, { type: "region" }); } catch (e) { /* older browsers keep codes */ }
+  const named = share(a.country).map((i) => { let n = i.label; try { n = regions ? regions.of(i.label) || i.label : i.label; } catch (e) { /* keep code */ } return { ...i, label: n }; });
+  hbars($("countries"), named.slice(0, 8), { empty: none });
+  hbars($("cities"), share(a.city).slice(0, 8), { empty: none });
+  const ageOrder = ["13-17", "18-24", "25-34", "35-44", "45-54", "55-64", "65+"];
+  const ages = share(a.age).sort((x, y) => ageOrder.indexOf(x.label) - ageOrder.indexOf(y.label));
+  const gbox = $("gender"); gbox.replaceChildren();
+  const gender = a.gender || [], gt = total(gender);
+  if (gt) {
+    const names = { F: "Women", M: "Men", U: "Not specified" }, colors = { M: "var(--series-1)", F: "var(--series-2)", U: "var(--series-3)" };
+    const order = ["M", "F", "U"].map((k) => gender.find((g) => g.key === k)).filter((g) => g && g.value);
+    const bar = el("div", { class: "segbar", role: "img", "aria-label": order.map((g) => names[g.key] + " " + pct(g.value / gt, 0)).join(", ") });
+    order.forEach((g) => {
+      const share = g.value / gt;
+      const part = el("div", { class: "part", style: `flex:${share};background:${colors[g.key]}` });
+      if (share >= 0.12) part.textContent = pct(share, 0);
+      part.addEventListener("pointermove", (evt) => showTip(evt, tipRows(pct(share, 0), names[g.key], [full(g.value) + " followers"])));
+      part.addEventListener("pointerleave", hideTip);
+      bar.append(part);
+    });
+    gbox.append(bar, el("div", { class: "legend", style: "margin-bottom:14px" }, order.map((g) =>
+      el("span", {}, el("span", { class: "key", style: `background:${colors[g.key]}` }), names[g.key]))));
+  }
+  hbars($("ages"), ages, { empty: gt ? "" : none });
+}
+
+function renderMoves() {
+  const d = state.data, posts = postsInRange(), list = $("moves"); list.replaceChildren();
+  const add = (tag, text, why) => list.append(el("li", {}, el("div", { class: "tag", text: tag }), el("div", {}, el("div", { text }), why ? el("div", { class: "why", text: why }) : null)));
+  if (posts.length < 3) { add("Post more", "There are only " + posts.length + " posts in this range, too few to compare.", "Try the 90 day range, or post three or more times a week for a month."); return; }
+  const base = avg(posts.map((p) => p.reach));
+  // format
+  const byFormat = {}; posts.forEach((p) => (byFormat[p.format] = byFormat[p.format] || []).push(p));
+  const formats = Object.entries(byFormat).filter(([, l]) => l.length >= 3).map(([f, l]) => ({ f, n: l.length, reach: avg(l.map((p) => p.reach)) })).sort((a, b) => b.reach - a.reach);
+  if (formats.length >= 2) add("Repeat", formats[0].f + "s reach the most: " + compact(formats[0].reach) + " per post on average.",
+    formats[formats.length - 1].f + "s average " + compact(formats[formats.length - 1].reach) + ". Based on " + formats[0].n + " and " + formats[formats.length - 1].n + " posts.");
+  // timing
+  const grid = heatGrid(posts); let best = null;
+  grid.forEach((row, di) => row.forEach((c, bi) => { if (c.n >= 2 && (!best || c.reach > best.reach)) best = { di, bi, ...c }; }));
+  if (best && base && best.reach > base * 1.1) add("Timing", "Post on " + DAYS[best.di] + " between " + BLOCK_NAMES[best.bi] + ".",
+    "Posts there average " + compact(best.reach) + " reach, " + signedPct(best.reach / base - 1) + " against your average, from " + best.n + " posts. A small sample: keep testing.");
+  // saves and shares leader
+  const keeper = posts.filter((p) => p.reach > 0 && isNum(p.saved)).map((p) => ({ p, s: ((p.saved || 0) + (p.shares || 0)) / p.reach })).sort((a, b) => b.s - a.s)[0];
+  if (keeper && keeper.s > 0) add("Make more", "“" + (keeper.p.caption || "This post").replace(/\s+/g, " ").slice(0, 80) + "” got the most saves and shares per view.",
+    pct(keeper.s) + " of the accounts it reached saved or shared it. Saves and shares show the content itself was worth keeping.");
+  // weakest
+  const weak = [...posts].filter((p) => isNum(p.reach)).sort((a, b) => a.reach - b.reach)[0];
+  if (weak && base && weak.reach < base * 0.5) add("Drop", "“" + (weak.caption || "One post").replace(/\s+/g, " ").slice(0, 80) + "” reached " + compact(weak.reach) + ", under half your average.",
+    "Look at its first second. A weak opening is the most common reason a post stalls.");
+  // cadence
+  const perWeek = posts.length / (d.range.days / 7);
+  add("Cadence", "You posted " + perWeek.toFixed(1) + " times a week in this range.", perWeek < 3 ? "Three to five posts a week gives enough data to see what works within a month." : "Enough volume to keep testing one new idea a week.");
+  // hashtags
+  const tags = hashtags(posts).filter((t) => t.posts >= 3);
+  if (tags.length && base && tags[0].reach > base * 1.15) add("Test", "Posts tagged " + tags[0].tag + " average " + signedPct(tags[0].reach / base - 1) + " reach.", "Topic, not the tag itself, usually explains this. Make another post on the same topic.");
+  $("movesSub").textContent = "From " + posts.length + " posts and your account numbers in this range. Patterns, not guarantees.";
+}
+
+function renderNotices() {
+  const d = state.data, box = $("notices"); box.replaceChildren();
+  const warnings = (d && d.warnings) || [];
+  if (warnings.length) {
+    const det = el("details", { class: "notice warn" }, el("summary", { text: warnings.length + (warnings.length === 1 ? " note" : " notes") + " about this data" }),
+      el("ul", {}, warnings.map((w) => el("li", { text: w }))));
+    box.append(det);
+  }
+}
+
+function showError(message) {
+  $("notices").replaceChildren(el("div", { class: "notice error" }, el("b", { text: "Could not load Instagram numbers. " }), message));
+}
+
+// ---------------------------------------------------------------- load
+async function load(refresh) {
+  if (BOOT.mode === "snapshot") { state.data = BOOT.data; state.days = BOOT.data.range.days; drawRanges(); render(); return; }
+  document.body.classList.add("loading");
+  $("refresh").disabled = true;
+  try {
+    const res = await fetch("/api/data?days=" + state.days + (refresh ? "&refresh=1" : ""));
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || "HTTP " + res.status);
+    state.data = body; render();
+  } catch (err) { showError(err.message); }
+  finally { document.body.classList.remove("loading"); $("refresh").disabled = false; }
+}
+function drawRanges() {
+  $("ranges").replaceChildren(...BOOT.ranges.map((r) => el("button", { type: "button", "aria-pressed": String(r === state.days),
+    disabled: BOOT.mode === "snapshot" && r !== state.days ? "" : null, text: r + " days",
+    onclick: () => { if (r === state.days) return; state.days = r; drawRanges(); load(false); } })));
+  $("export").href = "/export?days=" + state.days;
+}
+$("format").addEventListener("change", (e) => { state.format = e.target.value; state.showAll = false; renderPosts(); });
+$("refresh").addEventListener("click", () => load(true));
+if (BOOT.mode === "snapshot") { $("refresh").hidden = true; $("export").hidden = true; }
+let resizeTimer, lastWidth = 0;
+new ResizeObserver((entries) => {
+  const w = Math.round(entries[0].contentRect.width);
+  if (w === lastWidth) return;
+  lastWidth = w; clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 120);
+}).observe($("grid"));
+drawRanges();
+load(false);
+</script>
+</body>
+</html>

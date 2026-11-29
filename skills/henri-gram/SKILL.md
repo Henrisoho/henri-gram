@@ -38,6 +38,7 @@ With no ability, show the table and ask which one. For plain language ("turn thi
 | | `queue` | Schedule approved posts for later, on any platform |
 | Grow | `comments` | Draft replies across Instagram, YouTube and X mentions, send approved ones |
 | | `funnel` | Keyword comment to resource, public reply until DMs are approved |
+| | `dashboard` | Instagram stats dashboard in the browser, on the person's own machine |
 | | `report` | One report across all platforms: what to repeat, drop and test |
 | | `repurpose` | One asset into every format that fits each platform |
 | | `daily` | One post per platform ready to approve, from one command |
@@ -63,7 +64,8 @@ All in `scripts/`, standard library only, every write a dry run without `--confi
 
 | Script | Platform | Main commands |
 | --- | --- | --- |
-| `ig.py` | Instagram | `check`, `limit`, `recent`, `insights`, `reel [--trial manual\|auto]`, `comments`, `reply` |
+| `ig.py` | Instagram | `check`, `limit`, `recent`, `insights`, `account`, `audience`, `reel [--trial manual\|auto] [--video local.mp4]`, `carousel`, `story`, `comments`, `reply`, `refresh-token` |
+| `dashboard.py` | Instagram | local stats dashboard: `--demo` for sample data, `--export file.html` for a shareable snapshot |
 | `tiktok.py` | TikTok | `check`, `creator`, `upload [--mode inbox\|direct]`, `photos`, `status`, `recent`, `stats` |
 | `x.py` | X | `check`, `post [--media] [--reply-to]`, `thread --file`, `recent`, `metrics`, `mentions` |
 | `yt.py` | YouTube | `check`, `upload [--short] [--chapters-file] [--thumbnail] [--captions] [--publish-at]`, `thumbnail`, `captions`, `set-privacy`, `recent`, `analytics`, `comments`, `reply` |
@@ -75,7 +77,7 @@ All in `scripts/`, standard library only, every write a dry run without `--confi
 
 Platform facts that change what you do:
 
-- **Instagram** needs the video at a public HTTPS URL. Trial reels are supported.
+- **Instagram** publishes reels, trial reels, carousels (2 to 10 slides) and stories. Media comes from a public HTTPS URL. A local reel file can be uploaded directly only with a Facebook Login token. Instagram Login tokens last 60 days: `ig.py refresh-token` renews one in `.env`. See `references/platforms/instagram.md`.
 - **TikTok** defaults to `--mode inbox`: the video lands in the creator's TikTok inbox and they finish the post in the app. Direct posting from an unaudited app is private-only. TikTok has no API for comment replies.
 - **X** costs money per post, more if the post has a link. When cost matters, put the link in a reply instead of the first post.
 - **YouTube** uploads default to private. Check `privacy_actual` in the result: some API projects get locked to private until Google verifies them.

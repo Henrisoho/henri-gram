@@ -16,6 +16,20 @@ This is an early version, and nobody has run it against live accounts yet. If yo
 - Found a bug? [Open an issue](https://github.com/Henrisoho/henri-gram/issues/new)
 - PRs are welcome
 
+## Instagram dashboard
+
+![henri-gram Instagram dashboard, with sample data](docs/dashboard.png)
+
+A stats dashboard that runs on your own machine. It shows reach and views against the previous period, daily reach and new followers, and every post with its reach, saves, shares, engagement and reel watch time. It also shows which formats and posting times work best, hashtags compared with your average, your audience by country, city, age and gender, and a short list of next moves worked out from your own posts.
+
+```
+python skills/henri-gram/scripts/dashboard.py --demo        # try it with sample data
+python skills/henri-gram/scripts/dashboard.py               # your account, at http://127.0.0.1:8787
+python skills/henri-gram/scripts/dashboard.py --export stats.html
+```
+
+Your token stays in the local Python process, and the browser only gets numbers. `--export` writes one self-contained HTML file you can send to a client or teammate, with no token inside.
+
 ## What it can do
 
 | | Command | Result |
@@ -39,6 +53,7 @@ This is an early version, and nobody has run it against live accounts yet. If yo
 | | `/henri-gram youtube <folder>` | Long-form upload with chapters, captions, thumbnail and schedule |
 | | `/henri-gram queue` | Approve now, publish later, on any platform |
 | Grow | `/henri-gram comments` | Drafted replies across Instagram, YouTube and X, sent after you approve |
+| | `/henri-gram dashboard` | The Instagram stats dashboard |
 | | `/henri-gram report` | One report across all platforms: what to repeat, drop and test |
 | | `/henri-gram repurpose <asset>` | One asset into every format that fits each platform |
 | | `/henri-gram daily` | Content for each platform, ready to approve |
@@ -47,7 +62,7 @@ This is an early version, and nobody has run it against live accounts yet. If yo
 
 | Platform | Post | Read numbers | Reply to comments | Cost |
 | --- | --- | --- | --- | --- |
-| Instagram | Reels, trial reels | Yes | Yes | Free |
+| Instagram | Reels, trial reels, carousels, stories | Yes, plus a local dashboard | Yes | Free |
 | TikTok | Videos and photo posts, to your inbox as drafts (default) or directly | Yes | No API, use the app | Free |
 | X | Posts, threads, images, video | Yes | Yes | Pay-per-use API, about $0.015 a post. Spend cap built in |
 | YouTube | Long-form and Shorts, with chapters, captions, thumbnails, scheduling | Yes, including retention | Yes | Free |
@@ -107,6 +122,9 @@ Everything in `skills/henri-gram/scripts/` works without Claude.
 
 ```
 python ig.py reel --video-url <url> --caption-file caption.txt --trial manual [--confirm]
+python ig.py carousel --item-url <1> --item-url <2> --caption-file caption.txt [--confirm]
+python ig.py account --days 30
+python dashboard.py --demo
 python tiktok.py upload --video final.mp4 [--mode direct --title-file caption.txt] [--confirm]
 python x.py thread --file thread.md [--confirm]
 python yt.py upload --video final.mp4 --title-file title.txt --description-file description.md \
@@ -135,7 +153,7 @@ Run any script with `--help` for every option.
 - TikTok direct posting is private-only until TikTok audits your app. Inbox drafts work right away.
 - X has no free API tier.
 - YouTube may keep API uploads private until your Google project is verified. The script tells you when this happens.
-- Instagram carousels and resumable uploads of local files are not built yet. Instagram needs a public video URL.
+- Instagram needs media at a public URL, except local reel uploads with a Facebook Login token. Audience details need 100+ followers.
 - DMs are not sent on any platform.
 - No tool makes a post go viral. This one makes it cheap to test many ideas and see which ones work.
 

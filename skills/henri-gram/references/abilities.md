@@ -2,7 +2,7 @@
 
 Each section is one ability. Read only the one you are running.
 
-Contents: scan, calendar, hooks, script, longform, thread, package, animate, video, edit, clip, sound, carousel, thumbnail, post, trial, youtube, queue, comments, funnel, report, repurpose, daily.
+Contents: scan, calendar, hooks, script, longform, thread, package, animate, video, edit, clip, sound, carousel, thumbnail, post, trial, youtube, queue, comments, funnel, dashboard, report, repurpose, daily.
 
 Every ability lists preferred tools and a fallback. The fallback is always "do it yourself with what is installed", so a missing tool lowers polish and never blocks the run. Say which path you took. Optional engines are described in `open-source-stack.md`.
 
@@ -166,7 +166,7 @@ Steps:
 3. Build slides as HTML and render each to PNG: 1080x1350 for Instagram, 1080x1920 for TikTok photo posts.
 4. Look at every slide at phone size before reporting.
 
-Publishing: TikTok photo posts go through `tiktok.py photos` (images at public HTTPS URLs on a domain verified in the TikTok app). Instagram carousels are not built into `ig.py` yet, so hand over the numbered PNGs and the caption.
+Publishing: upload the PNGs to the person's media host, then dry run `ig.py carousel --item-url <slide 1> --item-url <slide 2> ... --caption-file caption-instagram.txt` (2 to 10 slides, in order). TikTok photo posts go through `tiktok.py photos` (images on a domain verified in the TikTok app).
 
 ## thumbnail
 
@@ -267,6 +267,20 @@ Instead:
 3. Approve and send as in `comments`.
 
 Tell the person plainly that the DM half is not active.
+
+## dashboard
+
+Goal: the person sees how their Instagram is doing, in a browser, without anything leaving their machine.
+
+Steps:
+1. Check the connection: `python scripts/ig.py check`. If it fails, run `setup` first. To show the layout before connecting, use `--demo`.
+2. Start it in the background: `python scripts/dashboard.py`. It opens `http://127.0.0.1:8787`. Tell the person the address and that Ctrl+C stops it.
+3. Walk them through what to look at first: the headline reach and its change, the Next moves card, then the posts table sorted by engagement.
+4. For a client, a manager or a team: `python scripts/dashboard.py --export instagram-<date>.html --days 30` makes one file with the numbers and no token. Before they send it, tell them it includes post captions and audience breakdowns.
+
+Answering in chat instead: `ig.py account --days 30` and `ig.py audience` return the same numbers as JSON. Lead with reach and its change, then the best and worst post, then one thing to do next.
+
+Read `platforms/instagram.md` for what each number means and Instagram's limits.
 
 ## report
 

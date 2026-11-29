@@ -23,22 +23,11 @@ def connected(platform):
 
 def instagram_rows(n):
     import ig
-    cl = ig.Client()
-    fields = "id,caption,media_product_type,permalink,timestamp,like_count,comments_count"
-    rows = []
-    for m in cl.call("GET", cl.user_id + "/media", {"fields": fields, "limit": n}).get("data", []):
-        row = {"platform": "instagram", "id": m.get("id"), "title": (m.get("caption") or "")[:80],
-               "url": m.get("permalink"), "created": m.get("timestamp"), "views": None,
-               "likes": m.get("like_count"), "comments": m.get("comments_count"), "shares": None, "saves": None}
-        try:
-            data = cl.call("GET", m["id"] + "/insights", {"metric": "reach,views,shares,saved"}).get("data", [])
-            values = {d["name"]: (d.get("values") or [{}])[0].get("value") for d in data}
-            row.update({"views": values.get("views") or values.get("reach"), "shares": values.get("shares"),
-                        "saves": values.get("saved")})
-        except ig.ApiError:
-            pass
-        rows.append(row)
-    return rows
+    return [{"platform": "instagram", "id": m["id"], "title": (m.get("caption") or "")[:80],
+             "url": m.get("permalink"), "created": m.get("timestamp"),
+             "views": m.get("views") if m.get("views") is not None else m.get("reach"),
+             "likes": m.get("likes"), "comments": m.get("comments"), "shares": m.get("shares"), "saves": m.get("saved")}
+            for m in ig.media_with_insights(ig.Client(), n, [], reel_detail=0)]
 
 
 def fetch(platform, n):
