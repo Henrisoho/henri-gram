@@ -1,89 +1,80 @@
 # Setup
 
-Run through this once per machine and once per Instagram account. Report progress as a checklist. Stop at the two points marked STOP.
+Run through this once per machine, then once per platform the person wants. Report progress as a checklist. Stop at every point marked STOP.
 
 Before installing anything from a third-party repository, read its README and any SKILL.md, and tell the person in two lines what it will install and run. These are community projects. The person decides.
 
-## 1. Core requirements
+## 1. Ask which platforms
 
-Needed for publishing, trial reels, comments and reports:
+Instagram, TikTok, X, YouTube, or a mix. Only set up what they will use. Say up front that X charges per post (see `platforms/x.md`), and the others are free.
 
-- Python 3.10 or later
-- An Instagram Business or Creator account
-- A Meta developer app with an access token (step 4)
+## 2. Core requirements
 
-Check: `python --version`
+- Python 3.10 or later: `python --version`
+- `.gitignore` in the project contains `.env` and `.henri-gram/`. Add them if not.
+- Copy `.env.example` to `.env`. The person fills it in themself.
 
-## 2. Rendering tools
+## 3. Rendering tools
 
-Needed for `animate`, `edit`, `sound` and `carousel`. All free.
+Needed for making videos, not for posting. All free.
 
 | Tool | Check | Install |
 | --- | --- | --- |
 | Node.js 22+ | `node -v` | nodejs.org |
 | FFmpeg | `ffmpeg -version` | package manager |
 | HyperFrames | `npx hyperframes doctor` | `npx skills add heygen-com/hyperframes` |
+| faster-whisper | `python -c "import faster_whisper"` | `pip install faster-whisper` |
 | Blender (optional, 3D) | `blender --version` | blender.org |
 | earshot (optional, sound check) | `earshot --help` | github.com/Leonxlnx/earshot |
-| Whisper (for `edit`) | `whisper --help` | `pip install openai-whisper` or faster-whisper |
 
-Test the voice path: `npx hyperframes tts "Test line." --voice af_heart --output test.wav`
+Test the voice path: `npx hyperframes tts "Test line." --voice af_heart --output test.wav`, then `python scripts/transcribe.py test.wav --out /tmp/hg-test`.
 
-## 3. Writing skills (optional, recommended)
+Optional engines and writing skills are listed in `open-source-stack.md`. Offer them, do not install them unasked.
 
-The Ootto content skills are MIT licensed and improve research, hooks and scripts. henri-gram works without them.
+## 4. Instagram
 
-```
-/plugin marketplace add Ootto-AI/claude-content-skills
-/plugin install claude-content-skills@ootto-content-skills
-```
+STOP. The person does this in a browser.
 
-Those skills promote Ootto's paid connector for posting. Ignore those steps. Posting goes through `scripts/ig.py`.
+1. Switch the Instagram account to Business or Creator.
+2. developers.facebook.com: create an app, add the Instagram product.
+3. Choose a login path. Instagram Login is simplest: token starts with `IG`, host `graph.instagram.com`. Facebook Login needs the account linked to a Facebook Page: token starts with `EAA`, host `graph.facebook.com`.
+4. Generate a token with permission to read the profile, publish content, manage comments and read insights. Exchange it for a long-lived token (about 60 days).
+5. Copy the numeric Instagram account ID.
+6. Put `IG_ACCESS_TOKEN` and `IG_USER_ID` in `.env` themself.
 
-## 4. Meta app and token
+Verify: `python scripts/ig.py check`, `ig.py limit`, `ig.py recent --n 3`.
 
-STOP. The person does this part themselves in a browser. Give them this checklist and wait.
+Media hosting: Instagram downloads videos from a public HTTPS URL. STOP and ask where finished videos should be uploaded. Record the answer in the project's CLAUDE.md.
 
-1. Switch the Instagram account to Business or Creator in the app's settings.
-2. Go to developers.facebook.com, create an app, and add the Instagram product.
-3. Choose one login path:
-   - Instagram Login: simplest. Token starts with `IG`. Host is `graph.instagram.com`.
-   - Facebook Login: needs the Instagram account linked to a Facebook Page. Token starts with `EAA`. Host is `graph.facebook.com`.
-4. Generate a token with permission to read the profile, publish content, manage comments and read insights.
-5. Exchange it for a long-lived token. It lasts about 60 days.
-6. Copy the numeric Instagram account ID.
+Token expiry: note the creation date in CLAUDE.md and remind the person at 45 days.
 
-Then they create `.env` in the project folder themselves:
+## 5. TikTok
 
-```
-IG_ACCESS_TOKEN=paste-token-here
-IG_USER_ID=paste-id-here
-```
+Follow the Setup section of `platforms/tiktok.md`. STOP while the person creates the app and runs `python scripts/auth.py tiktok`. Verify with `tiktok.py check`.
 
-Remind them that `.env` must stay out of git. Check `.gitignore` contains `.env` and add it if not.
+## 6. X
 
-Do not ask for the token in chat. Do not read `.env` aloud or print its contents.
+Follow the Setup section of `platforms/x.md`. Confirm the person accepts the per-post cost and agree on `X_MONTHLY_BUDGET_USD` before connecting. STOP while they create the app and run `python scripts/auth.py x`. Verify with `x.py check`.
 
-## 5. Verify
+## 7. YouTube
 
-```
-python scripts/ig.py check
-python scripts/ig.py limit
-python scripts/ig.py recent --n 3
-```
+Follow the Setup section of `platforms/youtube.md`. STOP while the person creates the Google Cloud project and runs `python scripts/auth.py youtube`. Verify with `yt.py check`. Then do one private test upload of a short clip and check `privacy_actual`.
 
-`check` picks the API host from the token prefix. If it picks wrong, set `IG_GRAPH_HOST` in `.env`.
+## 8. Confirm
 
-## 6. Media hosting
+`python scripts/auth.py status` lists every platform and whether it is connected, with no tokens shown. Then `python scripts/report.py --md` for a first baseline.
 
-STOP. Ask the person where finished videos should be uploaded. Instagram downloads the file from a public HTTPS URL, so local files cannot be published directly. Any bucket or media host with a direct file link works. Record the answer in the project's CLAUDE.md so later runs do not ask again.
+## Rules for every step
 
-## 7. Token expiry
-
-Long-lived tokens expire after about 60 days. Note the creation date in CLAUDE.md and remind the person when it passes 45 days.
+- Never ask for a token, password or client secret in chat. The person types them into `.env` or the browser.
+- Never print or read aloud `.env` or `.henri-gram/tokens.json`.
+- `auth.py` opens a browser and listens on `127.0.0.1:8765`. The person runs it in their own terminal, not through the agent. Change the port with `--port` or `HG_AUTH_PORT`, and register the same redirect URI in the developer app.
 
 ## Troubleshooting
 
-- `check` fails with an authentication error: the token is expired, lacks a permission, or belongs to the other login path.
-- `reel` container ends in `ERROR`: usually the video URL is not publicly reachable, or the file breaks Instagram's format rules. Re-export as H.264 MP4 with AAC audio, 9:16.
-- Trial reel rejected: the account may not be eligible. Relay the API's message.
+- `check` fails with an authentication error: the token expired, lacks a permission, or belongs to another login path. For TikTok, X and YouTube, run `auth.py <platform>` again.
+- Instagram `reel` container ends in `ERROR`: the video URL is not publicly reachable, or the file breaks format rules. Re-export as H.264 MP4 with AAC audio, 9:16.
+- TikTok `unaudited_client_can_only_post_to_private_accounts`: use inbox mode, or set the account private and post `SELF_ONLY`.
+- X HTTP 402 or credit errors: the X account is out of credits. The person adds credits in console.x.com.
+- YouTube `quotaExceeded`: the project hit its daily quota. Wait until midnight Pacific time.
+- YouTube upload stuck private: see "Private lock" in `platforms/youtube.md`.

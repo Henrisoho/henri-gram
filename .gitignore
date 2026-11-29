@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+.henri-gram/
 __pycache__/
 *.pyc
 henri-gram-output/

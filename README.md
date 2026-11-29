@@ -1,61 +1,60 @@
 # henri-gram
 
-Run an Instagram account from Claude Code, for free.
+A free, open-source socials and growth manager for Claude Code. Covers Instagram, TikTok, X and YouTube, both Shorts and long-form.
 
-`henri-gram` is an open-source agent skill. It turns one command into research, hooks, scripts, rendered reels, sound, publishing, trial reels, comment replies and a weekly report. It chains free tools for the creative work and ships its own small script for the part that touches Instagram, so there is no paid connector in the loop.
+`henri-gram` is an agent skill. One command surface handles research, hooks, scripts, faceless animated videos, full long-form YouTube videos, clips, thumbnails, threads, publishing, trial reels, scheduling, comment replies and a cross-platform growth report. Free, open tools do the creative work. Small standard-library scripts talk to each platform's official API, so there is no paid connector in the loop and your tokens stay on your machine.
 
 Nothing is posted without your approval. Every write is a dry run until you say yes.
 
-**Think of it as a free version of Ootto.** Ootto is a paid connector that lets Claude run an Instagram account. henri-gram does the same core jobs (research, reels, posting, trial reels, comment replies, reporting) with free tools and Meta's official API. It has no subscription and no third-party server holding your token.
+**Think of it as a free version of Ootto.** Ootto is a paid connector that lets Claude run an Instagram account. henri-gram does the same core jobs and adds TikTok, X and YouTube long-form, using free tools and official APIs. There is no subscription, and no third-party server holds your tokens.
 
 ## Feedback wanted
 
-This is v0.1, and nobody has run it against a live account yet. If you try it, please tell me what broke, what was confusing and what you want it to do next.
+This is an early version, and nobody has run it against live accounts yet. If you try it, please tell me what broke, what was confusing and what you want it to do next.
 
-- [Leave feedback in the pinned issue](https://github.com/Henrisoho/henri-gram/issues)
+- [Leave feedback in the pinned issue](https://github.com/Henrisoho/henri-gram/issues/1)
 - Found a bug? [Open an issue](https://github.com/Henrisoho/henri-gram/issues/new)
 - PRs are welcome
 
 ## What it can do
 
-| Command | Result |
-| --- | --- |
-| `/henri-gram setup` | Checks dependencies and walks you through the Meta app and token |
-| `/henri-gram scan <niche>` | Five angles that are working in your niche right now, with evidence |
-| `/henri-gram hooks <idea>` | Ten ranked hooks, built from how winning reels open |
-| `/henri-gram script <idea>` | A reel script under 30 seconds with beats and on-screen text |
-| `/henri-gram animate <topic>` | A faceless animated reel: voice, scenes, 3D, sound, captions |
-| `/henri-gram edit <clip>` | A filmed clip cut into a finished reel |
-| `/henri-gram sound <video>` | Silent cuts filled, sync checked |
-| `/henri-gram carousel <topic>` | Carousel slides rendered as images |
-| `/henri-gram post <video>` | Caption and tags, then a published reel after you approve |
-| `/henri-gram trial <video>` | A trial reel, or a hook test across several trial reels |
-| `/henri-gram comments` | Drafted replies to new comments, sent after you approve |
-| `/henri-gram funnel <keyword>` | Keyword comment replies that point to your link in bio |
-| `/henri-gram report` | What to repeat, what to drop, what to test |
-| `/henri-gram daily` | One reel, ready to approve, from one command |
+| | Command | Result |
+| --- | --- | --- |
+| Set up | `/henri-gram setup` | Walks through each platform's developer app and connects it |
+| Plan | `/henri-gram scan <niche>` | Five angles that are working now, with evidence |
+| | `/henri-gram calendar` | A week of posts across platforms, one idea feeding many formats |
+| Write | `/henri-gram hooks <idea>` | Ten ranked hooks |
+| | `/henri-gram script <idea>` | A short-form script under 30 seconds |
+| | `/henri-gram longform <topic>` | A YouTube script built for retention, with chapters |
+| | `/henri-gram thread <idea>` | An X thread |
+| | `/henri-gram package <video>` | Titles, description, tags and a thumbnail brief |
+| Make | `/henri-gram animate <topic>` | A faceless animated reel, TikTok or Short |
+| | `/henri-gram video <script>` | A full long-form YouTube video: voice, visuals, music, captions |
+| | `/henri-gram edit <clip>` | A filmed clip cut into a finished vertical video |
+| | `/henri-gram clip <long video>` | Several Shorts, reels and TikToks from one long video |
+| | `/henri-gram thumbnail <title>` | Three thumbnail variants |
+| | `/henri-gram carousel <topic>` | Carousel slides for Instagram and TikTok |
+| Publish | `/henri-gram post <video>` | One asset to any mix of Instagram, TikTok, YouTube Shorts and X |
+| | `/henri-gram trial <video>` | An Instagram trial reel, or a hook test across several |
+| | `/henri-gram youtube <folder>` | Long-form upload with chapters, captions, thumbnail and schedule |
+| | `/henri-gram queue` | Approve now, publish later, on any platform |
+| Grow | `/henri-gram comments` | Drafted replies across Instagram, YouTube and X, sent after you approve |
+| | `/henri-gram report` | One report across all platforms: what to repeat, drop and test |
+| | `/henri-gram repurpose <asset>` | One asset into every format that fits each platform |
+| | `/henri-gram daily` | Content for each platform, ready to approve |
 
-## Trial reels
+## Platforms
 
-A trial reel is shown to people who do not follow you first, so you can test an idea without your audience seeing it. Most Instagram tools for agents cannot post them. This one can.
+| Platform | Post | Read numbers | Reply to comments | Cost |
+| --- | --- | --- | --- | --- |
+| Instagram | Reels, trial reels | Yes | Yes | Free |
+| TikTok | Videos and photo posts, to your inbox as drafts (default) or directly | Yes | No API, use the app | Free |
+| X | Posts, threads, images, video | Yes | Yes | Pay-per-use API, about $0.015 a post. Spend cap built in |
+| YouTube | Long-form and Shorts, with chapters, captions, thumbnails, scheduling | Yes, including retention | Yes | Free |
 
-```
-python skills/henri-gram/scripts/ig.py reel \
-  --video-url https://your-host/reel.mp4 \
-  --caption-file caption.txt \
-  --trial manual
-```
-
-- `--trial manual`: you decide in the Instagram app whether followers see it.
-- `--trial auto`: Instagram shares it with followers if it performs well.
-
-The command above is a dry run. Add `--confirm` to publish.
-
-`/henri-gram trial` can also run a hook test: the same reel with three to five openings, each posted as a trial, then compared.
+Each platform has its own limits, especially TikTok before app audit and YouTube on unverified projects. See [`references/platforms/`](skills/henri-gram/references/platforms).
 
 ## Install
-
-With the skills CLI:
 
 ```
 npx skills add Henrisoho/henri-gram
@@ -76,68 +75,69 @@ Then, in Claude Code:
 
 ## Requirements
 
-Publishing, trial reels, comments and reports need only:
+Publishing, scheduling, comments and reports need only Python 3.10+ (standard library, nothing to pip install) and a developer app per platform:
 
-- Python 3.10 or later (standard library only, nothing to pip install)
-- An Instagram Business or Creator account
-- A free Meta developer app and a long-lived access token
+- Instagram: Business or Creator account and a Meta app
+- TikTok: a TikTok for Developers app with Login Kit and Content Posting API
+- X: an X developer app with credits
+- YouTube: a Google Cloud project with the YouTube Data API
 
-Rendering adds free tools, all optional. Each ability falls back when one is missing:
+Making videos adds free tools, all optional, each with a fallback:
 
-- Node.js 22+, FFmpeg and [HyperFrames](https://github.com/heygen-com/hyperframes) for animated reels and voiceover
+- [HyperFrames](https://github.com/heygen-com/hyperframes), Node.js 22+ and FFmpeg for scenes, captions and voice
+- [faster-whisper](https://github.com/SYSTRAN/faster-whisper) for word timings, captions and cut points
 - [Blender](https://www.blender.org/) for 3D shots
-- [earshot](https://github.com/Leonxlnx/earshot) for sound checks and generated effects
-- Whisper for editing filmed clips
-- [Ootto's free content skills](https://github.com/Ootto-AI/claude-content-skills) for stronger research, hooks and scripts
+- [earshot](https://github.com/Leonxlnx/earshot) for sound effects and sync checks
+
+Optional engines that henri-gram can hand work to, like OpenShorts for clipping, Remotion, Chatterbox for your own voice, and self-hosted Postiz for always-on scheduling, are listed with licenses in [`references/open-source-stack.md`](skills/henri-gram/references/open-source-stack.md). The same file lists what was rejected and why.
 
 ## Credentials
 
-Create a `.env` file in your project folder. See `.env.example`.
+Copy `.env.example` to `.env` and fill it in yourself.
+
+- Instagram uses a long-lived token in `.env`.
+- TikTok, X and YouTube use OAuth. Put the app's client ID and secret in `.env`, then run `python skills/henri-gram/scripts/auth.py tiktok` (or `x`, `youtube`) in your own terminal. It opens your browser, you approve, and the token is saved to `.henri-gram/tokens.json` with owner-only permissions. Tokens refresh on their own.
+- `python skills/henri-gram/scripts/auth.py status` shows what is connected, never the tokens.
+
+Keep `.env` and `.henri-gram/` out of git. The scripts never print tokens, only talk to each platform's own API hosts, and the skill tells the agent never to ask for a token in chat.
+
+## The scripts on their own
+
+Everything in `skills/henri-gram/scripts/` works without Claude.
 
 ```
-IG_ACCESS_TOKEN=your-long-lived-token
-IG_USER_ID=your-numeric-instagram-account-id
+python ig.py reel --video-url <url> --caption-file caption.txt --trial manual [--confirm]
+python tiktok.py upload --video final.mp4 [--mode direct --title-file caption.txt] [--confirm]
+python x.py thread --file thread.md [--confirm]
+python yt.py upload --video final.mp4 --title-file title.txt --description-file description.md \
+    --chapters-file chapters.txt --captions captions.srt --thumbnail thumb.png [--confirm]
+python postqueue.py add --at 2026-12-01T09:00 --approve -- x.py post --text-file post.txt
+python postqueue.py run-due
+python report.py --md
+python transcribe.py narration.wav --out out/
+python openverse_audio.py "soft whoosh" --category sound_effect
 ```
 
-Keep `.env` out of git. The script never prints the token, only talks to `graph.facebook.com` or `graph.instagram.com`, and the skill tells the agent never to ask for a token in chat.
-
-Long-lived tokens expire after about 60 days. Refresh before then.
-
-## The script on its own
-
-`skills/henri-gram/scripts/ig.py` works without Claude.
-
-```
-python ig.py check                         # token works, show the account
-python ig.py limit                         # posts used in the 24 hour window
-python ig.py recent --n 10                 # recent posts
-python ig.py insights --media <id>         # numbers for one post
-python ig.py reel --video-url <url> --caption-file caption.txt [--trial manual|auto] [--confirm]
-python ig.py status --container <id>       # processing status
-python ig.py publish --container <id> [--confirm]
-python ig.py comments --media <id>
-python ig.py reply --comment <id> --text "..." [--confirm]
-```
-
-Instagram downloads your video from a public HTTPS URL. Upload the file to any host with a direct link first.
-
-`scripts/openverse_audio.py` searches [Openverse](https://openverse.org/) for openly licensed sound that allows commercial use and prints a credit line for each result.
+Run any script with `--help` for every option.
 
 ## Safety model
 
-- Dry run by default. `reel`, `publish` and `reply` change nothing without `--confirm`.
-- One approval per action. The skill shows you the exact post or reply first.
-- No DMs. Messaging needs Meta's App Review, so `funnel` replies in public only.
-- Licensed sound only, with credits logged per post.
-- No cloning of other creators' videos, voices or likenesses.
+- Dry run by default. Every write changes nothing without `--confirm`.
+- One approval per action. The skill shows you the exact post first. Queued posts are approved when queued, and skipped if their files change afterward.
+- X spend is estimated before every post and capped by `X_MONTHLY_BUDGET_USD`.
+- Official APIs only. No cookie uploaders, no scraping logged-in sessions, no follow, like or DM automation.
+- Licensed sound and images only, with credits logged per post.
+- No cloning of other creators' videos, voices or likenesses. AI labels where platforms ask for them.
 
 ## Limits
 
-- Carousels are rendered but not published by the script yet.
-- Resumable upload of local files is not built. A public URL is required.
-- Instagram does not expose a niche's top posts for free, so `scan` leans on your own numbers, Reddit, YouTube and the open web.
-- Metric names for insights change between API versions. Pass `--metrics` if the default list is rejected.
-- No tool makes a reel go viral. This one makes it cheap to test many ideas and see which ones work.
+- No live account has been tested yet. The tests run against local mocks of each API.
+- TikTok direct posting is private-only until TikTok audits your app. Inbox drafts work right away.
+- X has no free API tier.
+- YouTube may keep API uploads private until your Google project is verified. The script tells you when this happens.
+- Instagram carousels and resumable uploads of local files are not built yet. Instagram needs a public video URL.
+- DMs are not sent on any platform.
+- No tool makes a post go viral. This one makes it cheap to test many ideas and see which ones work.
 
 ## Tests
 
@@ -145,11 +145,11 @@ Instagram downloads your video from a public HTTPS URL. Upload the file to any h
 python -m unittest discover -s tests -v
 ```
 
-The tests run against a local mock. They use no network and no real token.
+The tests use local mocks. They use no network and no real tokens.
 
 ## Not affiliated
 
-This project is not affiliated with or endorsed by Instagram, Meta, Anthropic, Ootto, HeyGen or any tool it calls. Use of the Instagram API is subject to Meta's platform terms. You are responsible for what you publish.
+This project is not affiliated with or endorsed by Instagram, Meta, TikTok, ByteDance, X, YouTube, Google, Anthropic, Ootto, HeyGen or any tool it calls. Use of each API is subject to that platform's terms. You are responsible for what you publish.
 
 ## License
 
