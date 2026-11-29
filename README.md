@@ -6,6 +6,16 @@ Run an Instagram account from Claude Code, for free.
 
 Nothing is posted without your approval. Every write is a dry run until you say yes.
 
+**Think of it as a free version of Ootto.** Ootto is a paid connector that lets Claude run an Instagram account. henri-gram does the same core jobs (research, reels, posting, trial reels, comment replies, reporting) with free tools and Meta's official API. It has no subscription and no third-party server holding your token.
+
+## Feedback wanted
+
+This is v0.1, and nobody has run it against a live account yet. If you try it, please tell me what broke, what was confusing and what you want it to do next.
+
+- [Leave feedback in the pinned issue](https://github.com/Henrisoho/henri-gram/issues)
+- Found a bug? [Open an issue](https://github.com/Henrisoho/henri-gram/issues/new)
+- PRs are welcome
+
 ## What it can do
 
 | Command | Result |
