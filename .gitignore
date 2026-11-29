@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+henri-gram-output/
+credits.md
+.DS_Store
